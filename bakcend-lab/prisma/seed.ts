@@ -2,8 +2,6 @@ import "dotenv/config";
 import { prisma } from "../lib/prisma";
 import { hashPassword } from "../lib/password";
 
-// Seed user default pertama (dijalankan sekali di VPS).
-// Idempotent: pakai upsert berdasarkan email unik.
 async function main() {
   const email = process.env.SEED_ADMIN_EMAIL ?? "admin@smkmiftahulkhaer.my.id";
   const password = process.env.SEED_ADMIN_PASSWORD ?? "Admin12345";

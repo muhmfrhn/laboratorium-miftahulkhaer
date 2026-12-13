@@ -34,7 +34,7 @@ const emit = defineEmits<{
       @change="emit('update:role', ($event.target as HTMLSelectElement).value as UserFilters['role']); emit('change')"
     >
       <option value="">Semua role</option>
-      <option value="teknisi">Teknisi</option>
+      <option value="teknisi">Admin</option>
       <option value="guru">Guru</option>
       <option value="siswa">Siswa</option>
     </select>

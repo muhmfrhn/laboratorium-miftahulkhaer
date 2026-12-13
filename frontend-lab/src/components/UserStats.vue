@@ -14,7 +14,7 @@ defineProps<{ summary: UserRoleSummary | null; loading: boolean }>()
     <div class="stat tone-sky">
       <span class="dot" aria-hidden="true"></span>
       <span class="num">{{ summary?.teknisi ?? '—' }}</span>
-      <span class="lbl">Teknisi</span>
+      <span class="lbl">Admin</span>
     </div>
     <div class="stat tone-mint">
       <span class="dot" aria-hidden="true"></span>

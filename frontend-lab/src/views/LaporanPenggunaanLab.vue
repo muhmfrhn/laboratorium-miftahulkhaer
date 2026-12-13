@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { useLaporan } from '../composables/useLaporan'
 import { useToast } from '../composables/useToast'
+import type { RekapLaboratorium } from '../types/laporan'
 
 const emit = defineEmits<{ sessionExpired: [] }>()
 
@@ -19,6 +20,58 @@ const {
   load,
   download,
 } = useLaporan()
+
+// Filter guru dilakukan di sisi klien: seluruh sesi satu bulan sudah dimuat,
+// jadi pencarian bisa instan tanpa request tambahan.
+const guruQuery = ref('')
+
+const activeQuery = computed(() => guruQuery.value.trim())
+
+const filteredData = computed(() => {
+  if (!data.value) return []
+  const q = activeQuery.value.toLowerCase()
+  if (!q) return data.value.data
+  return data.value.data.filter(
+    (item) =>
+      item.guruNama.toLowerCase().includes(q) || item.guruEmail.toLowerCase().includes(q),
+  )
+})
+
+const filteredTotalSesi = computed(() => filteredData.value.length)
+
+const filteredTotalMenit = computed(() =>
+  filteredData.value.reduce((sum, item) => sum + item.durasiMenit, 0),
+)
+
+const filteredRekap = computed<RekapLaboratorium[]>(() => {
+  const map = new Map<string, RekapLaboratorium>()
+  for (const item of filteredData.value) {
+    const current = map.get(item.laboratoriumKode)
+    if (current) {
+      current.jumlahSesi += 1
+      current.totalMenit += item.durasiMenit
+    } else {
+      map.set(item.laboratoriumKode, {
+        laboratoriumKode: item.laboratoriumKode,
+        laboratoriumNama: item.laboratoriumNama,
+        jumlahSesi: 1,
+        totalMenit: item.durasiMenit,
+      })
+    }
+  }
+  return [...map.values()].sort((a, b) =>
+    a.laboratoriumNama.localeCompare(b.laboratoriumNama, 'id'),
+  )
+})
+
+const filteredSesiLabel = computed(() => {
+  if (!data.value || !activeQuery.value) return ''
+  return `Menampilkan ${filteredData.value.length} dari ${data.value.data.length} sesi`
+})
+
+function resetGuruFilter(): void {
+  guruQuery.value = ''
+}
 
 function formatDurasi(menit: number): string {
   if (!menit || menit <= 0) return '0 menit'
@@ -74,6 +127,22 @@ defineExpose({ refresh: load })
         <span>Bulan laporan</span>
         <input type="month" :value="bulan" aria-label="Pilih bulan laporan" @change="onMonthChange" />
       </label>
+      <div class="field">
+        <span>Cari guru</span>
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.4" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input
+            v-model="guruQuery"
+            type="search"
+            placeholder="Cari nama guru..."
+            aria-label="Cari nama guru"
+          />
+        </div>
+      </div>
+      <button v-if="activeQuery" class="btn ghost" @click="resetGuruFilter">Reset</button>
       <button class="btn ghost" :disabled="loading" @click="load">
         {{ loading ? 'Memuat...' : 'Tampilkan' }}
       </button>
@@ -93,27 +162,30 @@ defineExpose({ refresh: load })
     <template v-else-if="data">
       <p class="periode">
         Periode {{ labelBulan(data.bulan) }} · {{ data.periode.mulai }} s/d {{ data.periode.selesai }}
+        <span v-if="filteredSesiLabel" class="filter-info">· {{ filteredSesiLabel }}</span>
       </p>
 
       <div class="stats">
         <article class="stat">
           <span class="label">Total sesi</span>
-          <strong>{{ data.totalSesi }}</strong>
+          <strong>{{ filteredTotalSesi }}</strong>
         </article>
         <article class="stat">
           <span class="label">Total durasi</span>
-          <strong>{{ formatDurasi(data.totalMenit) }}</strong>
+          <strong>{{ formatDurasi(filteredTotalMenit) }}</strong>
         </article>
         <article class="stat">
           <span class="label">Laboratorium terpakai</span>
-          <strong>{{ data.rekap.length }}</strong>
+          <strong>{{ filteredRekap.length }}</strong>
         </article>
       </div>
 
       <section class="block">
         <h3>Rekap per laboratorium</h3>
         <div class="table-wrap">
-          <p v-if="data.rekap.length === 0" class="state">Belum ada pemakaian lab pada bulan ini.</p>
+          <p v-if="filteredRekap.length === 0" class="state">
+            {{ activeQuery ? `Tidak ada pemakaian lab untuk guru "${activeQuery}".` : 'Belum ada pemakaian lab pada bulan ini.' }}
+          </p>
           <table v-else>
             <thead>
               <tr>
@@ -125,7 +197,7 @@ defineExpose({ refresh: load })
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(lab, idx) in data.rekap" :key="lab.laboratoriumKode">
+              <tr v-for="(lab, idx) in filteredRekap" :key="lab.laboratoriumKode">
                 <td class="num-col">{{ idx + 1 }}</td>
                 <td><span class="badge">{{ lab.laboratoriumKode }}</span></td>
                 <td class="who">{{ lab.laboratoriumNama }}</td>
@@ -140,7 +212,9 @@ defineExpose({ refresh: load })
       <section class="block">
         <h3>Detail sesi</h3>
         <div class="table-wrap">
-          <p v-if="data.data.length === 0" class="state">Belum ada sesi pada bulan ini.</p>
+          <p v-if="filteredData.length === 0" class="state">
+            {{ activeQuery ? `Tidak ada sesi untuk guru "${activeQuery}".` : 'Belum ada sesi pada bulan ini.' }}
+          </p>
           <table v-else>
             <thead>
               <tr>
@@ -155,7 +229,7 @@ defineExpose({ refresh: load })
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(item, idx) in data.data" :key="`${item.tanggal}-${item.jamMulai}-${item.laboratoriumKode}-${idx}`">
+              <tr v-for="(item, idx) in filteredData" :key="`${item.tanggal}-${item.jamMulai}-${item.laboratoriumKode}-${idx}`">
                 <td class="num-col">{{ idx + 1 }}</td>
                 <td class="nowrap">{{ item.tanggal }}</td>
                 <td>{{ item.hari }}</td>
@@ -225,11 +299,47 @@ input[type='month']:focus {
   box-shadow: 0 0 0 4px var(--brand-soft);
   background: var(--card);
 }
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search svg {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--field);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.search input:focus {
+  outline: none;
+  border-color: rgba(109, 90, 224, 0.55);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+  background: var(--card);
+}
 .periode {
   margin: 0;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--brand-ink);
+}
+.filter-info {
+  font-weight: 500;
+  color: var(--muted);
 }
 .stats {
   display: grid;

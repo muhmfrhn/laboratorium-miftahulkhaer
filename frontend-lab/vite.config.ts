@@ -5,6 +5,11 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [vue()],
   server: {
-    port: 5173,
+    // Dengarkan semua interface agar bisa diakses lewat domain lokal.
+    host: true,
+    // Izinkan Host header domain custom (Vite menolak host tak dikenal).
+    allowedHosts: ['lab.smkmiftahulkhaer.my.id'],
+    port: 80,
+    strictPort: true,
   },
 })

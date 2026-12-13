@@ -16,7 +16,7 @@ function toFriendlyMessage(e: unknown, fallback: string): { message: string; sta
   const status = e instanceof ApiError ? e.status : 0
   const raw = e instanceof Error ? e.message : fallback
   if (status === 401) return { message: 'Sesi berakhir, silakan login ulang.', status }
-  if (status === 403) return { message: 'Hanya teknisi yang boleh mengelola laboratorium.', status }
+  if (status === 403) return { message: 'Hanya admin yang boleh mengelola laboratorium.', status }
   if (status === 404) return { message: 'Laboratorium tidak ditemukan (mungkin sudah dihapus).', status }
   if (status === 409) return { message: raw, status }
   // Backend me-return 500 untuk validasi gagal maupun konflik rename kode.

@@ -129,7 +129,7 @@ function onConfirm() {
           v-model="catatan"
           rows="3"
           maxlength="191"
-          placeholder="Detail tambahan untuk teknisi..."
+          placeholder="Detail tambahan untuk admin..."
         />
       </label>
 

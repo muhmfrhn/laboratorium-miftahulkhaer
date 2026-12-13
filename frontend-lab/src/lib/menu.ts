@@ -15,7 +15,7 @@ export interface MenuItem {
 
 export const MENU_ITEMS: MenuItem[] = [
   { key: 'dashboard', label: 'Dashboard', desc: 'Ringkasan' },
-  { key: 'users', label: 'User Management', desc: 'Kelola teknisi, guru, siswa' },
+  { key: 'users', label: 'User Management', desc: 'Kelola admin, guru, siswa' },
   { key: 'laboratorium', label: 'Laboratorium', desc: 'Data lab' },
   { key: 'category', label: 'Kategori', desc: 'Kategori + stok barang' },
   { key: 'inventory', label: 'Inventory', desc: 'Barang inventaris' },

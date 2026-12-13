@@ -89,7 +89,7 @@ function onSubmit() {
         <label>
           Role
           <select v-model="form.role">
-            <option value="teknisi">Teknisi</option>
+            <option value="teknisi">Admin</option>
             <option value="guru">Guru</option>
             <option value="siswa">Siswa</option>
           </select>

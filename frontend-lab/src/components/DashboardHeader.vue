@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { roleLabel } from '../lib/role-label'
 import type { LoginData } from '../types/auth'
 
 const props = defineProps<{ user: LoginData }>()
@@ -9,8 +10,9 @@ const emit = defineEmits<{
   logout: []
 }>()
 
-const eyebrow = computed(() => `Panel ${props.user.role}`)
-const title = computed(() => `Dashboard ${props.user.role.charAt(0).toUpperCase()}${props.user.role.slice(1)}`)
+const roleName = computed(() => roleLabel(props.user.role))
+const eyebrow = computed(() => `Panel ${roleName.value.toLowerCase()}`)
+const title = computed(() => `Dashboard ${roleName.value}`)
 </script>
 
 <template>
@@ -21,7 +23,7 @@ const title = computed(() => `Dashboard ${props.user.role.charAt(0).toUpperCase(
       <p class="sub">
         <span class="mail">{{ user.email }}</span>
         <span class="sep" aria-hidden="true">·</span>
-        <span class="role-chip">{{ user.role }}</span>
+        <span class="role-chip">{{ roleName }}</span>
       </p>
     </div>
     <div class="actions">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { MENU_ITEMS, type MenuItem, type MenuKey } from '../lib/menu'
+import { roleLabel } from '../lib/role-label'
 import type { LoginData } from '../types/auth'
 import MenuIcon from './MenuIcon.vue'
 import UserAvatar from './UserAvatar.vue'
@@ -22,7 +23,8 @@ const emit = defineEmits<{
   openProfile: []
 }>()
 
-const panelLabel = computed(() => `Panel ${props.user.role}`)
+const roleName = computed(() => roleLabel(props.user.role))
+const panelLabel = computed(() => `Panel ${roleName.value.toLowerCase()}`)
 </script>
 
 <template>
@@ -70,7 +72,7 @@ const panelLabel = computed(() => `Panel ${props.user.role}`)
         <UserAvatar :name="user.name" :email="user.email" :foto="user.foto" :size="34" />
         <span class="who-text">
           <span class="who">{{ user.name ?? user.email }}</span>
-          <span class="role">{{ user.role }}</span>
+          <span class="role">{{ roleName }}</span>
         </span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m9 6 6 6-6 6" />

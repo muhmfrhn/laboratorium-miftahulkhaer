@@ -1,5 +1,7 @@
 # ---- Build stage: Vite membake VITE_API_URL saat build ----
-FROM node:22-alpine AS build
+# Pakai Debian (glibc), bukan Alpine: npm ci memasang binding native Rolldown
+# varian gnu, sedangkan runtime Alpine membutuhkan varian musl.
+FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./

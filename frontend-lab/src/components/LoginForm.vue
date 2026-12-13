@@ -34,7 +34,7 @@ const showPass = ref(false)
             </svg>
           </span>
           <h1>Masuk ke Lab</h1>
-          <p class="sub">Masuk dengan akun teknisi, guru, atau siswa.</p>
+          <p class="sub">Masuk dengan akun admin, guru, atau siswa.</p>
         </header>
 
         <form @submit.prevent="emit('submit')">

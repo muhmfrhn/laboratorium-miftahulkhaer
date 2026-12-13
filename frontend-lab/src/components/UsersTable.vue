@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ManagedUser } from '../types/user'
+import { roleLabel } from '../lib/role-label'
 import LoadingSpinner from './LoadingSpinner.vue'
 
 withDefaults(
@@ -34,7 +35,7 @@ const emit = defineEmits<{
           <td class="num-col">{{ (startIndex ?? 0) + idx + 1 }}</td>
           <td class="who">{{ u.name ?? '-' }}</td>
           <td class="mail">{{ u.email }}</td>
-          <td><span class="badge role">{{ u.role }}</span></td>
+          <td><span class="badge role">{{ roleLabel(u.role) }}</span></td>
           <td>
             <span class="badge" :class="u.status === 'aktif' ? 'ok' : 'off'">
               <span class="pip" aria-hidden="true"></span>
